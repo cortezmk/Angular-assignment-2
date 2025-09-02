@@ -20,16 +20,7 @@
     </mat-form-field>
 
     <div class="tags-field">
-      <label>Filter by tags</label>
-      <mat-chip-listbox 
-        [value]="selectedTags()"
-        (selectionChange)="onTagsChange($event)"
-        multiple
-      >
-        @for (tag of allTags(); track tag) {
-          <mat-chip-option [value]="tag">{{ tag }}</mat-chip-option>
-        }
-      </mat-chip-listbox>
+      <tag-list label="Filter by tags" [autocomplete]="allTags()" [(tags)]="tags"/>
     </div>
   </div>
 

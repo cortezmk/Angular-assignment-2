@@ -1,6 +1,6 @@
 <mat-form-field class="example-chip-list">
   <mat-label>{{label()}}</mat-label>
-  <mat-chip-grid #chipGrid aria-label="Fruit selection">
+  <mat-chip-grid #chipGrid aria-label="Tag selection">
     @for (tag of tags(); track $index) {
       <mat-chip-row (removed)="remove(tag)">
         {{tag}}

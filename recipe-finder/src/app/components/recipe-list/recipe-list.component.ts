@@ -16,6 +16,7 @@ import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import { RecipeService } from '../../services/recipe.service';
 import { Recipe } from '../../models/recipe.model';
 import { HighlightPipe } from '../../pipes/highlight.pipe';
+import { TagListComponent } from '../UI/tag-list/tag-list.component';
 
 @Component({
   selector: 'app-recipe-list',
@@ -31,7 +32,8 @@ import { HighlightPipe } from '../../pipes/highlight.pipe';
     MatPaginatorModule,
     MatFormFieldModule,
     MatSelectModule,
-    HighlightPipe
+    HighlightPipe,
+    TagListComponent
   ],
   templateUrl: './recipe-list.component.html',
   styleUrls: ['./recipe-list.component.scss']
@@ -40,6 +42,8 @@ export class RecipeListComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private recipeService = inject(RecipeService);
+
+  tags = signal<string[]>([]);
 
   searchQuery = signal('');
   selectedTags = signal<string[]>([]);
@@ -66,6 +70,14 @@ export class RecipeListComponent implements OnInit {
 
   private searchSubject = new Subject<string>();
 
+  constructor() {
+    effect(() => {
+      this.selectedTags.set(this.tags() || []);
+      this.currentPage.set(0);
+      this.updateUrl();
+    });
+  }
+
   ngOnInit(): void {
     this.searchSubject
       .pipe(
@@ -83,12 +95,6 @@ export class RecipeListComponent implements OnInit {
   onSearchChange(event: Event): void {
     const query = (event.target as HTMLInputElement).value;
     this.searchSubject.next(query);
-  }
-
-  onTagsChange(event: any): void {
-    this.selectedTags.set(event.value || []);
-    this.currentPage.set(0);
-    this.updateUrl();
   }
 
   onPageChange(event: PageEvent): void {

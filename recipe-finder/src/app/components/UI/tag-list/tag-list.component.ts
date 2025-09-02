@@ -25,7 +25,7 @@ export class TagListComponent {
     const currentTag = this.currentTag().toLowerCase();
     return currentTag
       ? this.autocomplete().filter(tag => tag.toLowerCase().includes(currentTag) && !this.tags().includes(tag))
-      : this.autocomplete().slice();
+      : this.autocomplete().filter(tag => !this.tags().includes(tag));
   });
 
   add(event: MatChipInputEvent): void {
