@@ -24,10 +24,6 @@
     </div>
   </div>
 
-  <div class="results-info">
-    <p>Showing {{ paginatedRecipes().length }} of {{ totalRecipes() }} recipes</p>
-  </div>
-
   @if (paginatedRecipes().length === 0) {
     <div class="no-results">
       <mat-icon>restaurant</mat-icon>

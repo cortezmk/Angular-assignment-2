@@ -95,7 +95,7 @@ export class RecipeService {
         recipe.description.toLowerCase().includes(query.toLowerCase());
       
       const matchesTags = selectedTags.length === 0 || 
-        selectedTags.some(tag => recipe.tags.includes(tag));
+        selectedTags.every(tag => recipe.tags.includes(tag));
       
       return matchesQuery && matchesTags;
     });

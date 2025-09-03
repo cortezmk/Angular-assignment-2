@@ -9,6 +9,7 @@ import {MatIconModule} from '@angular/material/icon';
 
 @Component({
   selector: 'tag-list',
+  standalone: true,
   imports: [MatFormFieldModule, MatChipsModule, MatIconModule, MatAutocompleteModule, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tag-list.component.html',

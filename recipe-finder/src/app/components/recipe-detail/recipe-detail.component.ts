@@ -42,10 +42,6 @@ export class RecipeDetailComponent {
     this.router.navigate(['/recipes']);
   }
 
-  onEditRecipe(): void {
-    console.log('Edit recipe:', this.recipe()?.id);
-  }
-
   onDeleteRecipe(): void {
     if (this.recipe() && confirm('Are you sure you want to delete this recipe?')) {
       this.recipeService.deleteRecipe(this.recipe()!.id);

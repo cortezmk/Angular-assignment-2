@@ -14,7 +14,7 @@ export class HighlightPipe implements PipeTransform {
     }
 
     const regex = new RegExp(`(${searchTerm})`, 'gi');
-    const highlightedText = `<mark>${text}</mark>`;
+    const highlightedText = text.replace(regex, `<mark>${searchTerm}</mark>`);
     
     return this.sanitizer.bypassSecurityTrustHtml(highlightedText);
   }

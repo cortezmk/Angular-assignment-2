@@ -21,7 +21,7 @@
           </mat-form-field>
 
           <div class="tags-field">
-            <tag-list label="Filter by tags" [autocomplete]="allTags()" [(tags)]="tags" formControlName="tags" />
+            <tag-list label="Add tags" [autocomplete]="allTags()" [(tags)]="tags" formControlName="tags" />
           </div>
           @if (recipeForm.get('tags')?.errors?.['maxTags']) {
             <mat-error>Maximum {{ recipeForm.get('tags')?.errors?.['maxTags'].max }} tags allowed</mat-error>

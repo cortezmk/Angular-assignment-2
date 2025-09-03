@@ -20,6 +20,7 @@ import { TagListComponent } from '../UI/tag-list/tag-list.component';
 
 @Component({
   selector: 'app-recipe-list',
+  standalone: true,
   imports: [
     CommonModule,
     FormsModule,
@@ -63,7 +64,9 @@ export class RecipeListComponent implements OnInit {
 
   paginatedRecipes = computed(() => {
     const startIndex = this.currentPage() * this.pageSize;
-    return this.filteredRecipes().slice(startIndex, startIndex + this.pageSize);
+    const recipes = this.filteredRecipes().slice(startIndex, startIndex + this.pageSize);
+    console.log('Paginated recipes:', { startIndex, pageSize: this.pageSize, total: this.filteredRecipes().length, result: recipes.length });
+    return recipes;
   });
 
   totalRecipes = computed(() => this.filteredRecipes().length);
@@ -72,8 +75,8 @@ export class RecipeListComponent implements OnInit {
 
   constructor() {
     effect(() => {
+      console.log('Effect triggered:', { tags: this.tags(), selectedTags: this.selectedTags() });
       this.selectedTags.set(this.tags() || []);
-      this.currentPage.set(0);
       this.updateUrl();
     });
   }
@@ -98,6 +101,7 @@ export class RecipeListComponent implements OnInit {
   }
 
   onPageChange(event: PageEvent): void {
+    console.log('Page changed:', event);
     this.currentPage.set(event.pageIndex);
     this.updateUrl();
   }
@@ -120,7 +124,10 @@ export class RecipeListComponent implements OnInit {
         this.selectedTags.set(tags);
       }
       if (params['page']) {
-        this.currentPage.set(parseInt(params['page']));
+        const page = parseInt(params['page']);
+        this.currentPage.set(isNaN(page) ? 0 : page);
+      } else {
+        this.currentPage.set(0);
       }
     });
   }
