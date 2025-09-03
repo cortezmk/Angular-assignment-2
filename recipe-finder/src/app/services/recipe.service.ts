@@ -1,4 +1,5 @@
 import { Injectable, signal, computed } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Recipe } from '../models/recipe.model';
 
 @Injectable({
@@ -8,7 +9,7 @@ export class RecipeService {
   private readonly STORAGE_KEY = 'recipes';
   private recipes = signal<Recipe[]>([]);
 
-  constructor() {
+  constructor(private http: HttpClient) {
     this.loadFromStorage();
     this.initializeSampleData();
   }
@@ -32,89 +33,15 @@ export class RecipeService {
 
   private initializeSampleData(): void {
     if (this.recipes().length === 0) {
-      const sampleRecipes: Recipe[] = [
-        {
-          id: '1',
-          name: 'Classic Chocolate Chip Cookies',
-          description: 'Soft and chewy chocolate chip cookies with a golden brown exterior and gooey chocolate centers.',
-          tags: ['dessert', 'quick', 'baking'],
-          ingredients: [
-            '2 1/4 cups all-purpose flour',
-            '1 tsp baking soda',
-            '1 tsp salt',
-            '1 cup unsalted butter, softened',
-            '3/4 cup granulated sugar',
-            '3/4 cup brown sugar',
-            '2 large eggs',
-            '2 tsp vanilla extract',
-            '2 cups chocolate chips'
-          ],
-          steps: [
-            'Preheat oven to 375°F (190°C)',
-            'Mix flour, baking soda, and salt in a bowl',
-            'Cream butter and sugars until fluffy',
-            'Beat in eggs and vanilla',
-            'Gradually mix in flour mixture',
-            'Stir in chocolate chips',
-            'Drop rounded tablespoons onto baking sheets',
-            'Bake for 9-11 minutes until golden brown'
-          ],
-          createdAt: new Date('2024-01-01').toISOString()
+      this.http.get<Recipe[]>('assets/sample-recipes.json').subscribe({
+        next: (sampleRecipes) => {
+          this.recipes.set(sampleRecipes);
+          this.saveToStorage();
         },
-        {
-          id: '2',
-          name: 'Vegetarian Pasta Primavera',
-          description: 'A colorful and healthy pasta dish loaded with fresh spring vegetables in a light cream sauce.',
-          tags: ['vegetarian', 'pasta', 'healthy'],
-          ingredients: [
-            '1 lb fettuccine pasta',
-            '2 cups broccoli florets',
-            '1 cup cherry tomatoes, halved',
-            '1 cup bell peppers, sliced',
-            '1/2 cup peas',
-            '3 cloves garlic, minced',
-            '1/4 cup olive oil',
-            '1/2 cup heavy cream',
-            '1/2 cup parmesan cheese',
-            'Salt and pepper to taste'
-          ],
-          steps: [
-            'Cook pasta according to package directions',
-            'Steam broccoli until tender-crisp',
-            'Sauté garlic in olive oil until fragrant',
-            'Add vegetables and cook until tender',
-            'Stir in cream and parmesan',
-            'Toss with cooked pasta',
-            'Season with salt and pepper',
-            'Serve immediately'
-          ],
-          createdAt: new Date('2024-01-02').toISOString()
-        },
-        {
-          id: '3',
-          name: 'Quick Breakfast Smoothie',
-          description: 'A nutritious and delicious smoothie perfect for busy mornings, packed with fruits and protein.',
-          tags: ['breakfast', 'quick', 'healthy', 'vegan'],
-          ingredients: [
-            '1 banana, frozen',
-            '1 cup mixed berries',
-            '1 cup almond milk',
-            '1 scoop vanilla protein powder',
-            '1 tbsp chia seeds',
-            '1 tbsp honey (optional)'
-          ],
-          steps: [
-            'Add all ingredients to a blender',
-            'Blend until smooth and creamy',
-            'Add more liquid if too thick',
-            'Pour into a glass and enjoy immediately'
-          ],
-          createdAt: new Date('2024-01-03').toISOString()
+        error: (error) => {
+          console.error('Error loading sample recipes:', error);
         }
-      ];
-
-      this.recipes.set(sampleRecipes);
-      this.saveToStorage();
+      });
     }
   }
 

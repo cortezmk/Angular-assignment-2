@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, ValidationErrors, AbstractControl } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -50,6 +50,7 @@ export class RecipeCreateComponent implements CanComponentDeactivate {
       name: ['', [Validators.required, Validators.minLength(3)]],
       description: ['', Validators.required],
       ingredients: this.fb.array([this.fb.control('', Validators.required)]),
+      tags: [[], this.maxTagsValidator(5)],
       steps: this.fb.array([this.fb.control('', Validators.required)])
     });
   }
@@ -86,12 +87,7 @@ export class RecipeCreateComponent implements CanComponentDeactivate {
     if (this.recipeForm.valid) {
       this.submitting.set(true);
       const formValue = this.recipeForm.value;
-      const tags = this.tags() || [];
-      if (tags.length > 5) {
-        alert('Maximum 5 tags allowed');
-        this.submitting.set(false);
-        return;
-      }
+      const tags = this.recipeForm.get('tags')?.value || [];
       const recipe = {
         name: formValue.name,
         description: formValue.description,
@@ -126,6 +122,19 @@ export class RecipeCreateComponent implements CanComponentDeactivate {
         control.markAsTouched();
       }
     });
+  }
+
+  maxTagsValidator(maxTags: number) {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const tags = control.value;
+      if (!tags || !Array.isArray(tags)) {
+        return null;
+      }
+      if (tags.length > maxTags) {
+        return { maxTags: { max: maxTags, actual: tags.length } };
+      }
+      return null;
+    };
   }
 
   canDeactivate(): boolean {
