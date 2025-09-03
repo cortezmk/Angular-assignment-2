@@ -20,10 +20,9 @@
             <textarea matInput formControlName="description" placeholder="Describe your recipe" rows="3"></textarea>
           </mat-form-field>
 
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Tags</mat-label>
-            <input matInput formControlName="tags" placeholder="Enter tags separated by commas">
-          </mat-form-field>
+          <div class="tags-field">
+            <tag-list label="Filter by tags" [autocomplete]="allTags()" [(tags)]="tags"/>
+          </div>
         </div>
 
         <mat-divider></mat-divider>

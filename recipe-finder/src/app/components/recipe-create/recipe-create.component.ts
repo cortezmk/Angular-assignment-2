@@ -12,6 +12,7 @@ import { MatDividerModule } from '@angular/material/divider';
 
 import { RecipeService } from '../../services/recipe.service';
 import { CanComponentDeactivate } from '../../guards/can-deactivate.guard';
+import { TagListComponent } from '../UI/tag-list/tag-list.component';
 
 @Component({
   selector: 'app-recipe-create',
@@ -24,7 +25,8 @@ import { CanComponentDeactivate } from '../../guards/can-deactivate.guard';
     MatInputModule,
     MatFormFieldModule,
     MatChipsModule,
-    MatDividerModule
+    MatDividerModule,
+    TagListComponent
   ],
   templateUrl: './recipe-create.component.html',
   styleUrls: ['./recipe-create.component.scss']
@@ -36,7 +38,9 @@ export class RecipeCreateComponent implements CanComponentDeactivate {
 
   recipeForm!: FormGroup;
   submitting = signal(false);
-
+  tags = signal<string[]>([]);
+  allTags = computed(() => this.recipeService.getAllTags());
+  
   constructor() {
     this.initForm();
   }
@@ -45,7 +49,6 @@ export class RecipeCreateComponent implements CanComponentDeactivate {
     this.recipeForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
       description: ['', Validators.required],
-      tags: [''],
       ingredients: this.fb.array([this.fb.control('', Validators.required)]),
       steps: this.fb.array([this.fb.control('', Validators.required)])
     });
@@ -83,9 +86,7 @@ export class RecipeCreateComponent implements CanComponentDeactivate {
     if (this.recipeForm.valid) {
       this.submitting.set(true);
       const formValue = this.recipeForm.value;
-      const tags = formValue.tags
-        ? formValue.tags.split(',').map((tag: string) => tag.trim()).filter((tag: string) => tag.length > 0)
-        : [];
+      const tags = this.tags() || [];
       if (tags.length > 5) {
         alert('Maximum 5 tags allowed');
         this.submitting.set(false);
