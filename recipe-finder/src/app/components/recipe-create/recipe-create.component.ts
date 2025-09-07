@@ -11,8 +11,8 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
 
 import { RecipeService } from '../../services/recipe.service';
-import { CanComponentDeactivate } from '../../guards/can-deactivate.guard';
 import { TagListComponent } from '../UI/tag-list/tag-list.component';
+import { FormComponent } from '../../guards/unsaved-changes.guard';
 
 @Component({
   selector: 'app-recipe-create',
@@ -31,12 +31,12 @@ import { TagListComponent } from '../UI/tag-list/tag-list.component';
   templateUrl: './recipe-create.component.html',
   styleUrls: ['./recipe-create.component.scss']
 })
-export class RecipeCreateComponent implements CanComponentDeactivate {
+export class RecipeCreateComponent implements FormComponent {
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private recipeService = inject(RecipeService);
 
-  recipeForm!: FormGroup;
+  form!: FormGroup;
   submitting = signal(false);
   tags = signal<string[]>([]);
   allTags = computed(() => this.recipeService.getAllTags());
@@ -46,7 +46,7 @@ export class RecipeCreateComponent implements CanComponentDeactivate {
   }
 
   private initForm(): void {
-    this.recipeForm = this.fb.group({
+    this.form = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
       description: ['', Validators.required],
       ingredients: this.fb.array([this.fb.control('', Validators.required)]),
@@ -56,11 +56,11 @@ export class RecipeCreateComponent implements CanComponentDeactivate {
   }
 
   get ingredients(): FormArray {
-    return this.recipeForm.get('ingredients') as FormArray;
+    return this.form.get('ingredients') as FormArray;
   }
 
   get steps(): FormArray {
-    return this.recipeForm.get('steps') as FormArray;
+    return this.form.get('steps') as FormArray;
   }
 
   addIngredient(): void {
@@ -84,10 +84,10 @@ export class RecipeCreateComponent implements CanComponentDeactivate {
   }
 
   onSubmit(): void {
-    if (this.recipeForm.valid) {
+    if (this.form.valid) {
       this.submitting.set(true);
-      const formValue = this.recipeForm.value;
-      const tags = this.recipeForm.get('tags')?.value || [];
+      const formValue = this.form.value;
+      const tags = this.form.get('tags')?.value || [];
       const recipe = {
         name: formValue.name,
         description: formValue.description,
@@ -114,8 +114,8 @@ export class RecipeCreateComponent implements CanComponentDeactivate {
   }
 
   private markFormGroupTouched(): void {
-    Object.keys(this.recipeForm.controls).forEach(key => {
-      const control = this.recipeForm.get(key);
+    Object.keys(this.form.controls).forEach(key => {
+      const control = this.form.get(key);
       if (control instanceof FormArray) {
         control.controls.forEach(c => c.markAsTouched());
       } else if (control) {
@@ -137,20 +137,13 @@ export class RecipeCreateComponent implements CanComponentDeactivate {
     };
   }
 
-  canDeactivate(): boolean {
-    if (this.recipeForm.dirty && !this.recipeForm.valid) {
-      return confirm('You have unsaved changes. Are you sure you want to leave?');
-    }
-    return true;
-  }
-
   isFieldInvalid(fieldName: string): boolean {
-    const field = this.recipeForm.get(fieldName);
+    const field = this.form.get(fieldName);
     return !!(field && field.invalid && (field.dirty || field.touched));
   }
 
   getFieldError(fieldName: string): string {
-    const field = this.recipeForm.get(fieldName);
+    const field = this.form.get(fieldName);
     if (field && field.errors) {
       if (field.errors['required']) return 'This field is required';
       if (field.errors['minlength']) return `Minimum length is ${field.errors['minlength'].requiredLength} characters`;
@@ -159,13 +152,13 @@ export class RecipeCreateComponent implements CanComponentDeactivate {
   }
 
   isArrayFieldInvalid(arrayName: string, index: number): boolean {
-    const array = this.recipeForm.get(arrayName) as FormArray;
+    const array = this.form.get(arrayName) as FormArray;
     const control = array.at(index);
     return !!(control && control.invalid && (control.dirty || control.touched));
   }
 
   getArrayFieldError(arrayName: string, index: number): string {
-    const array = this.recipeForm.get(arrayName) as FormArray;
+    const array = this.form.get(arrayName) as FormArray;
     const control = array.at(index);
     if (control && control.errors) {
       if (control.errors['required']) return 'This field is required';

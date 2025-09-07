@@ -3,7 +3,7 @@ import { RecipeListComponent } from './components/recipe-list/recipe-list.compon
 import { RecipeDetailComponent } from './components/recipe-detail/recipe-detail.component';
 import { RecipeCreateComponent } from './components/recipe-create/recipe-create.component';
 import { RecipeResolver } from './resolvers/recipe.resolver';
-import { CanDeactivateGuard } from './guards/can-deactivate.guard';
+import { unsavedChangesGuard } from './guards/unsaved-changes.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/recipes', pathMatch: 'full' },
@@ -11,7 +11,7 @@ export const routes: Routes = [
   { 
     path: 'recipes/new', 
     component: RecipeCreateComponent,
-    canDeactivate: [CanDeactivateGuard]
+    canDeactivate: [unsavedChangesGuard]
   },
   { 
     path: 'recipes/:id', 

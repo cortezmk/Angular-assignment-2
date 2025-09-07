@@ -4,7 +4,7 @@
     <p>Fill in the details below to create your recipe</p>
   </div>
 
-  <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()" class="recipe-form">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="recipe-form">
     <mat-card class="form-card">
       <mat-card-content>
         <div class="form-section">
@@ -23,8 +23,8 @@
           <div class="tags-field">
             <tag-list label="Add tags" [autocomplete]="allTags()" [(tags)]="tags" formControlName="tags" />
           </div>
-          @if (recipeForm.get('tags')?.errors?.['maxTags']) {
-            <mat-error>Maximum {{ recipeForm.get('tags')?.errors?.['maxTags'].max }} tags allowed</mat-error>
+          @if (form.get('tags')?.errors?.['maxTags']) {
+            <mat-error>Maximum {{ form.get('tags')?.errors?.['maxTags'].max }} tags allowed</mat-error>
           }
         </div>
 
@@ -87,7 +87,7 @@
 
       <mat-card-actions class="form-actions">
         <button type="button" mat-button (click)="onCancel()">Cancel</button>
-        <button type="submit" mat-raised-button color="primary" [disabled]="recipeForm.invalid">
+        <button type="submit" mat-raised-button color="primary" [disabled]="form.invalid">
           Create Recipe
         </button>
       </mat-card-actions>

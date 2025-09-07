@@ -75,7 +75,6 @@ export class RecipeListComponent implements OnInit {
 
   constructor() {
     effect(() => {
-      console.log('Effect triggered:', { tags: this.tags(), selectedTags: this.selectedTags() });
       this.selectedTags.set(this.tags() || []);
       this.updateUrl();
     });
@@ -101,7 +100,6 @@ export class RecipeListComponent implements OnInit {
   }
 
   onPageChange(event: PageEvent): void {
-    console.log('Page changed:', event);
     this.currentPage.set(event.pageIndex);
     this.updateUrl();
   }
@@ -134,14 +132,13 @@ export class RecipeListComponent implements OnInit {
 
   private updateUrl(): void {
     const queryParams: any = {};
-    
-    if (this.searchQuery()) {
+    if (this.searchQuery() || queryParams.search !== '') {
       queryParams.search = this.searchQuery();
     }
     if (this.selectedTags().length > 0) {
       queryParams.tags = this.selectedTags();
     }
-    if (this.currentPage() > 0) {
+    if (this.currentPage() >= 0) {
       queryParams.page = this.currentPage();
     }
 
